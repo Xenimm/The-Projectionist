@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Projectionist</title>
+<meta name="claude:search" content="The Projectionist, an Akinator-style guessing game for movies covering the 10,000 most-rated films on IMDb, including recent releases. You think of a film, answer yes, no, probably or don't know to each question, and the Projectionist tries to name your movie. It looks like an old cinema, with a red velvet curtain, a marquee title lit with bulbs and a glowing projection screen, and it keeps a win-loss record and streak like 162-0 and 82-0 sports guessing games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=DM+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0407;--vel:#6e0d1a;--vel2:#3d0610;--gold:#f4c24f;--cream:#fff4dc;--ink:#fff4dc;--scr:#f6efe0;--sink:#1b1410;--acc:#ff5a3c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.mq{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.05}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hall{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px 16px 40px;
+ background:
+  repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 6px,transparent 6px 22px,rgba(255,255,255,.04) 22px 26px,transparent 26px 40px) left/clamp(24px,9vw,120px) 100% no-repeat,
+  repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 6px,transparent 6px 22px,rgba(255,255,255,.04) 22px 26px,transparent 26px 40px) right/clamp(24px,9vw,120px) 100% no-repeat,
+  linear-gradient(90deg,var(--vel) 0,var(--vel2) clamp(24px,9vw,120px),transparent clamp(24px,9vw,120px),transparent calc(100% - clamp(24px,9vw,120px)),var(--vel2) calc(100% - clamp(24px,9vw,120px)),var(--vel) 100%),
+  radial-gradient(ellipse at 50% 0,#3a0a10,var(--bg) 70%)}
+.marq{position:relative;margin:8px 0 18px;padding:14px clamp(18px,5vw,40px);border-radius:14px;background:#2a0509;text-align:center;
+ box-shadow:0 0 0 4px var(--gold),0 0 40px rgba(244,194,79,.35);
+ background-image:radial-gradient(circle,#ffe9a8 0 3px,transparent 4px);background-size:22px 22px;background-position:center;}
+.marq::before{content:"";position:absolute;inset:10px;border-radius:8px;background:#2a0509}
+.marq h1{position:relative;margin:0;font-size:clamp(32px,7vw,52px);color:var(--gold);text-shadow:0 0 18px rgba(244,194,79,.6)}
+.marq p{position:relative;margin:2px 0 0;font-size:14px;color:#f3d9a8}
+.rec{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px}
+.rec div{background:rgba(0,0,0,.35);border:1px solid rgba(244,194,79,.35);border-radius:999px;padding:6px 14px;font-size:14px}
+.rec b{font-family:Limelight,serif;font-weight:400;font-size:20px;color:var(--gold);margin-inline-start:6px}
+</style>
+<main class="hall">
+ <header class="marq"><h1>The Projectionist</h1><p>You think of a film. I read your mind.</p></header>
+ <div class="rec" aria-live="polite">
+  <div>Record <b id="rWL">0–0</b></div>
+  <div>Streak <b id="rSt">0</b></div>
+  <div>Best <b id="rBest">0</b></div>
+ </div>
+
+<style>
+.stage{width:100%;max-width:760px;display:grid;gap:0;justify-items:center}
+.proj{width:min(260px,60vw);height:auto;display:block;margin-bottom:-6px}
+.reel{transform-origin:center;transform-box:fill-box;animation:spin 3s linear infinite}
+.think .reel{animation-duration:.6s}
+@keyframes spin{to{transform:rotate(360deg)}}
+.beam{width:100%;height:28px;background:linear-gradient(180deg,rgba(255,240,190,.35),rgba(255,240,190,.08));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%)}
+.screen{width:100%;background:var(--scr);color:var(--sink);border-radius:6px;padding:clamp(20px,5vw,40px);min-height:250px;
+ box-shadow:0 0 0 10px #0d0203,0 0 70px rgba(255,236,180,.35);display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center}
+.screen .tag{font-size:14px;font-weight:600;color:#8a2a1c;margin:0}
+.screen h2{margin:0;font-size:clamp(26px,5.4vw,40px);color:var(--sink)}
+.screen p{margin:0;font-size:17px;color:#4a3b30}
+.film{height:12px;border-radius:3px;background:#d9cfbd;overflow:hidden;position:relative}
+.film i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,#1b1410 0 10px,#3a2c22 10px 12px);transition:width .4s}
+.big{font-family:Limelight,serif;font-size:clamp(30px,7vw,52px);color:#7a0f1d;line-height:1.05}
+.yr{font-weight:800;color:#8a6a2a;font-size:18px}
+input#who{width:100%;font-size:16px;padding:12px 14px;border-radius:10px;border:2px solid #b9a98e;background:#fffaf0;color:var(--sink)}
+</style>
+<section class="stage" id="stage">
+ <svg class="proj" viewBox="0 0 260 120" aria-hidden="true">
+  <g fill="#2b1a12" stroke="#f4c24f" stroke-width="3">
+   <circle class="reel" cx="72" cy="40" r="34"/><circle class="reel" cx="168" cy="40" r="28"/>
+  </g>
+  <g fill="#f4c24f"><circle cx="72" cy="40" r="6"/><circle cx="168" cy="40" r="5"/></g>
+  <g class="reel" style="transform-origin:72px 40px"><g fill="#1a0407"><circle cx="72" cy="20" r="7"/><circle cx="89" cy="50" r="7"/><circle cx="55" cy="50" r="7"/></g></g>
+  <g class="reel" style="transform-origin:168px 40px"><g fill="#1a0407"><circle cx="168" cy="24" r="6"/><circle cx="182" cy="48" r="6"/><circle cx="154" cy="48" r="6"/></g></g>
+  <rect x="44" y="70" width="160" height="44" rx="10" fill="#2b1a12" stroke="#f4c24f" stroke-width="3"/>
+  <rect x="200" y="80" width="30" height="24" rx="4" fill="#3d2a1e" stroke="#f4c24f" stroke-width="3"/>
+  <circle cx="240" cy="92" r="9" fill="#fff4c4"/>
+  <circle cx="98" cy="90" r="7" fill="#fff4dc"/><circle cx="150" cy="90" r="7" fill="#fff4dc"/>
+  <circle id="eyeL" cx="100" cy="91" r="3.5" fill="#1a0407"/><circle id="eyeR" cx="152" cy="91" r="3.5" fill="#1a0407"/>
+  <path d="M112 104 q12 7 24 0" stroke="#f4c24f" stroke-width="3" fill="none" stroke-linecap="round"/>
+ </svg>
+ <div class="beam"></div>
+ <div class="screen" id="screen" aria-live="polite"></div>
+</section>
+
+<style>
+.ctrl{width:100%;max-width:760px;margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.tk{min-height:48px;padding:10px 20px;border:0;border-radius:6px;font-weight:800;font-size:16px;color:#2a0509;background:var(--gold);
+ -webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+ mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;transition:transform .12s,filter .12s}
+.tk:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.tk.y{background:#ffd56a}.tk.n{background:#ff7a5c}.tk.m{background:#e9dcc0}
+.tk.ghost{background:transparent;color:var(--gold);-webkit-mask:none;mask:none;border:2px solid rgba(244,194,79,.5);border-radius:999px;font-weight:600}
+.foot{margin-top:28px;max-width:760px;font-size:13px;color:#d8bfa0;text-align:center}
+</style>
+<nav class="ctrl" id="ctrl"></nav>
+<p class="foot" id="foot"></p>
+</main>
+
+<style>
+.sug{list-style:none;margin:0;padding:0;text-align:left;border-radius:10px;overflow:hidden;background:#fffaf0;border:2px solid #b9a98e}
+.sug:empty{display:none}
+.sug li{padding:10px 14px;cursor:pointer;border-top:1px solid #e6dcc8;min-height:44px}
+.sug li:first-child{border-top:0}
+.sug li:hover,.sug li.on{background:#f4c24f55}
+.sug small{color:#6b5a48}
+.who{font-size:15px;color:#4a3b30}
+.load{height:10px;border-radius:5px;background:#d9cfbd;overflow:hidden}.load i{display:block;height:100%;width:0;background:#7a0f1d;transition:width .2s}
+</style>
+<script src="core.js"></script>
+<script>
+{
+const ANS=[["Yes",1,"y"],["Probably",.75,"y"],["Don't know",.5,"m"],["Probably not",.25,"n"],["No",0,"n"]];
+const $=i=>document.getElementById(i),scr=$("screen"),ctl=$("ctrl"),stg=$("stage");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let D,Q,G,M,S,ready=false,pending=null;
+
+let rec={w:0,l:0,s:0,b:0};
+try{Object.assign(rec,JSON.parse(localStorage.getItem("gtm-rec")||"{}"))}catch(e){}
+const saveRec=()=>{try{localStorage.setItem("gtm-rec",JSON.stringify(rec))}catch(e){}};
+const drawRec=()=>{$("rWL").textContent=`${rec.w}–${rec.l}`;$("rSt").textContent=rec.s;$("rBest").textContent=rec.b};
+
+const fresh=()=>({ph:"start",log:[],wrong:[],q:-1,guess:-1,ans:"",ansI:-1});
+const info=m=>{const d=m[6].map(i=>D.names[i]).join(" & "),c=m[7].map(i=>D.names[i]).join(", ");
+ return [d&&`Directed by ${esc(d)}`,c&&`Starring ${esc(c)}`].filter(Boolean).join("<br>")};
+
+function step(){
+ const r=G.next();
+ if("guess" in r){S.ph="guess";S.guess=r.guess}else{S.ph="ask";S.q=r.ask}
+ render();
+}
+function answer(a){G.answer(S.q,a);S.log=G.log.map(x=>x.slice());
+ stg.classList.add("think");setTimeout(()=>stg.classList.remove("think"),500);step()}
+function undo(){if(!S.log.length)return;S.log.pop();G.replay(S.log,S.wrong);step()}
+function wrongGuess(){G.reject(S.guess);S.wrong=G.wrong.slice();
+ if(S.wrong.length>=GTM.MAX_GUESSES){S.ph="ask4";render()}else step()}
+function finish(win){
+ if(win){rec.w++;rec.s++;rec.b=Math.max(rec.b,rec.s)}else{rec.l++;rec.s=0}
+ saveRec();drawRec();S.ph=win?"won":"lost";render();
+}
+function btn(label,cls,fn){return `<button class="tk ${cls}" data-f="${fn}">${esc(label)}</button>`}
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g,"");
+function search(v){
+ const q=norm(v).trim(),ul=$("sug");if(!ul)return;
+ if(q.length<2){ul.innerHTML="";return}
+ const out=[];for(let i=0;i<M.length&&out.length<6;i++)if(M[i].n.startsWith(q))out.push(i);
+ for(let i=0;i<M.length&&out.length<6;i++)if(!out.includes(i)&&M[i].n.includes(q))out.push(i);
+ ul.innerHTML=out.map((i,k)=>`<li role="option" data-i="${i}" class="${k?"":"on"}">${esc(D.movies[i][0])} <small>(${D.movies[i][1]})</small></li>`).join("");
+}
+function render(){
+ if(!ready){scr.innerHTML=`<p class="tag">Loading the reel</p><h2>Threading 10,000 films…</h2><div class="load"><i id="lbar"></i></div><p id="lmsg" class="who">Starting</p>`;ctl.innerHTML="";return}
+ const pct=Math.min(100,S.log.length/30*100);
+ if(S.ph==="start"){
+  scr.innerHTML=`<p class="tag">Tonight's feature: your mind</p><h2>Think of a movie. Any real movie.</h2><p>I know the 10,000 most-rated films on IMDb, from silent classics to this year's releases. Answer my questions and I'll name yours.</p>`;
+  ctl.innerHTML=btn("I've got one","y","go");
+ }else if(S.ph==="ask"){
+  scr.innerHTML=`<p class="tag">Question ${S.log.length+1}</p><h2>${esc(Q[S.q].text)}</h2><div class="film" aria-hidden="true"><i style="width:${pct}%"></i></div>`;
+  ctl.innerHTML=ANS.map((a,i)=>btn(a[0],a[2],"a"+i)).join("")+(S.log.length?btn("Back","ghost","undo"):"")+btn("Start over","ghost","reset");
+ }else if(S.ph==="guess"){
+  const m=D.movies[S.guess];
+  scr.innerHTML=`<p class="tag">After ${S.log.length} questions${S.wrong.length?`, guess ${S.wrong.length+1} of ${GTM.MAX_GUESSES}`:""}, I think it's…</p><div class="big">${esc(m[0])}</div><div class="yr">${m[1]}</div><p class="who">${info(m)}</p>`;
+  ctl.innerHTML=btn("Yes, that's it!","y","right")+btn("Nope","n","wrong");
+ }else if(S.ph==="won"){
+  const m=D.movies[S.guess];
+  scr.innerHTML=`<p class="tag">Got it in ${S.log.length} questions</p><div class="big">${esc(m[0])}</div><p>${rec.s>1?`That's ${rec.s} in a row. Try to break my streak.`:"The Projectionist takes a bow. Want to try and stump me?"}</p>`;
+  ctl.innerHTML=btn("Play again","y","reset");
+ }else if(S.ph==="ask4"){
+  scr.innerHTML=`<p class="tag">You stumped me</p><h2>Which movie was it?</h2><input id="who" placeholder="Start typing the title" autocomplete="off" role="combobox" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul>`;
+  ctl.innerHTML=btn("Reveal","y","reveal")+btn("Skip","ghost","skip");
+  const i=$("who");i.focus();i.oninput=()=>search(i.value);
+  i.onkeydown=e=>{const ul=$("sug"),li=[...ul.children],k=li.findIndex(x=>x.classList.contains("on"));
+   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!li.length)return;li[k]?.classList.remove("on");li[(k+(e.key==="ArrowDown"?1:-1)+li.length)%li.length].classList.add("on")}
+   else if(e.key==="Enter"){const on=li[k];if(on){S.ansI=+on.dataset.i}S.ans=i.value;finish(false)}};
+  $("sug").onclick=e=>{const li=e.target.closest("li");if(li){S.ansI=+li.dataset.i;S.ans=D.movies[S.ansI][0];finish(false)}};
+ }else if(S.ph==="lost"){
+  let t=S.ans.trim(),mi=S.ansI;
+  if(mi<0&&t){const n=norm(t);mi=M.findIndex(x=>x.n===n)}
+  let msg="Well played. You beat the Projectionist.",h=t?esc(t):"A mystery film";
+  if(mi>=0){const m=D.movies[mi];h=esc(m[0]);
+   const missed=S.log.filter(([q,a])=>{const y=Q[q].mem.includes(mi);return (y&&a<.5)||(!y&&a>.5)}).map(([q])=>Q[q].text);
+   msg=`${m[1]}. ${info(m)}`+(missed.length?`<br><br><b>Where we disagreed:</b> ${missed.slice(0,3).map(esc).join(" · ")}`:"")}
+  else if(t)msg=`That one isn't in my top 10,000, so it was a sneaky pick. Good game.`;
+  scr.innerHTML=`<p class="tag">You win this round</p><h2>${h}</h2><p class="who">${msg}</p>`;
+  ctl.innerHTML=btn("Play again","y","reset");
+ }
+}
+function act(f){
+ if(!ready)return;
+ if(f==="go"){S=fresh();G.reset();step()}
+ else if(f[0]==="a"&&f.length===2)answer(ANS[+f[1]][1]);
+ else if(f==="undo")undo();
+ else if(f==="reset"){S=fresh();G.reset();step()}
+ else if(f==="right")finish(true);
+ else if(f==="wrong")wrongGuess();
+ else if(f==="reveal"){const ul=$("sug"),on=ul&&ul.querySelector(".on");if(on)S.ansI=+on.dataset.i;S.ans=($("who")||{}).value||"";finish(false)}
+ else if(f==="skip"){S.ans="";finish(false)}
+}
+ctl.addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(b)act(b.dataset.f)});
+document.addEventListener("keydown",e=>{
+ if(e.target.tagName==="INPUT"||!ready||!S||S.ph!=="ask")return;
+ const k={y:0,p:1,d:2,"?":2,o:3,n:4}[e.key.toLowerCase()];if(k!=null)answer(ANS[k][1]);else if(e.key==="Backspace")undo()
+});
+const eyes=[$("eyeL"),$("eyeR")],ex=[100,152];
+addEventListener("pointermove",e=>{const dx=(e.clientX/innerWidth-.5)*4,dy=(e.clientY/innerHeight-.5)*3;eyes.forEach((el,i)=>{el.setAttribute("cx",ex[i]+dx);el.setAttribute("cy",91+dy)})});
+
+async function load(){
+ render();
+ try{
+  const r=await fetch("movies.json");const total=1121434;let got=0,parts=[];const rd=r.body.getReader();
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+   const b=$("lbar"),m=$("lmsg");if(b)b.style.width=Math.min(100,got/total*100)+"%";if(m)m.textContent=`${(got/1e6).toFixed(1)} MB received`}
+  const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
+  D=JSON.parse(new TextDecoder().decode(buf));
+ }catch(e){scr.innerHTML=`<p class="tag">Projector jammed</p><h2>The film reel didn't load.</h2><p>Reload the page to try again.</p>`;return}
+ Q=GTM.buildQs(D);G=new GTM.Game(Q,D.movies.length);M=D.movies.map(m=>({n:norm(m[0])}));
+ ready=true;
+ if(pending&&pending.ph){S=Object.assign(fresh(),pending);G.replay(S.log,S.wrong);if(S.ph==="ask"&&S.q<0)step();else render()}
+ else{S=fresh();render()}
+ $("foot").textContent=`${D.movies.length.toLocaleString()} films and ${Q.length.toLocaleString()} possible questions, built from IMDb's public data (top movies by number of ratings, through ${new Date().getFullYear()}). Use "Don't know" freely, it handles uncertainty.`;
+}
+drawRec();
+window.claude?.hot?.snapshot(()=>S&&{ph:S.ph,log:S.log,wrong:S.wrong,q:S.q,guess:S.guess});
+const boot=d=>{pending=d;load()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
